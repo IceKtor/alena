@@ -7,6 +7,16 @@ function e(?string $s): string
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Версия по содержимому: CSS/JS меняют URL при обновлении даже с недельным кешем. */
+function asset_url(string $path): string
+{
+    static $versions = [];
+    if (!isset($versions[$path])) {
+        $versions[$path] = substr(hash_file('sha256', __DIR__ . '/../' . $path), 0, 16);
+    }
+    return $path . '?v=' . $versions[$path];
+}
+
 /** Ссылка на страницу с параметрами. */
 function url(string $page, array $params = []): string
 {

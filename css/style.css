@@ -23,6 +23,7 @@
 .calendar-day:not(:disabled):hover{border-color:var(--or2);background:var(--s1)}
 .calendar-day.is-busy{color:var(--red);text-decoration:line-through;border-style:dashed}
 .calendar-day:disabled{opacity:.5;cursor:default}
+.calendar-day.is-busy:disabled{opacity:1}
 .calendar-grid .err:empty{display:none}
 .review-form{margin:24px 0;max-width:600px}
 .review-form h3{font-size:26px}

@@ -26,8 +26,8 @@ $title = $pg['title'] === APP_NAME ? APP_NAME : $pg['title'] . ' — ' . APP_NAM
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+  <link rel="stylesheet" href="<?= e(asset_url('css/style.css')) ?>">
+  <script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
 </head>
 <body class="<?= e($pg['body_class']) ?>">
 <?php require __DIR__ . '/icons.php'; ?>
