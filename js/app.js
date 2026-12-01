@@ -98,6 +98,7 @@
     var av = $('[data-req-avatar]', d), src = btn.getAttribute('data-avatar');
     av.hidden = !src; if (src) av.src = src;
     clearErrors($('form', d));
+    $('[name=date]', d).value = btn.getAttribute('data-date') || '';
     openModal('request');
   }
 
@@ -180,7 +181,10 @@
           if (res.message) toast(res.message);
           if (form.hasAttribute('data-reset-on-success')) form.reset();
           else if (dlg) form.reset();
-          if (res.redirect) { location.href = res.redirect; }
+          if (res.redirect) {
+            if (new URL(res.redirect, location.href).href === location.href) location.reload();
+            else location.href = res.redirect;
+          }
           else if (form.getAttribute('data-api').indexOf('login') > -1 || form.getAttribute('data-api').indexOf('register') > -1) { location.reload(); }
           resetPreview(form);
           return;
@@ -274,6 +278,21 @@
       var p = document.getElementById(t.getAttribute('aria-controls')); if (p) p.hidden = !on;
     });
   }
+  if (location.hash === '#reviews' && $('#tab-reviews')) activate($('#tab-reviews'));
+  $$('[data-media-input]').forEach(function (input) {
+    var preview = $('[data-media-preview="' + input.dataset.mediaInput + '"]');
+    var objectUrl;
+    input.addEventListener('change', function () {
+      var file = input.files[0];
+      if (!file) return;
+      var error = fileError(file);
+      setError(input.closest('form'), 'file', error);
+      if (error) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      preview.src = objectUrl;
+    });
+  });
 
   /* ── Галерея: «Показать ещё» и увеличенный просмотр (ФТ-19) ── */
   var gal = $('[data-gallery]'), more = $('[data-gallery-more]');

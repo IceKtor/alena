@@ -37,8 +37,12 @@ if ($errors) {
 if (!str_contains($contact, '@')) {
     $contact = normalize_phone($contact) ?? $contact;
 }
-save_request([
+try {
+    save_request([
     'photographer_id' => $pid, 'name' => $name, 'contact' => $contact,
     'date' => $date, 'genre' => $genre, 'message' => $message,
-]);
+    ]);
+} catch (DomainException $error) {
+    json_out(['ok' => false, 'errors' => ['date' => $error->getMessage()]], 422);
+}
 json_out(['ok' => true, 'message' => 'Заявка отправлена. ' . $p['name'] . ' свяжется с вами по указанным контактам.']);

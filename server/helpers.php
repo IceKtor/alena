@@ -22,6 +22,10 @@ function qs(array $over = []): array
 
 function photo_url(string $file, bool $full = false): string
 {
+    if (str_starts_with($file, 'profile:')) {
+        [, $id, $kind, $version] = explode(':', $file);
+        return url('profile-image.php', ['id' => (int) $id, 'kind' => $kind, 'v' => $version]);
+    }
     if (str_starts_with($file, 'work:')) {
         return url('work-image.php', ['id' => (int) substr($file, 5), 'full' => $full ? 1 : null]);
     }

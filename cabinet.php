@@ -89,6 +89,33 @@ require __DIR__ . '/partials/header.php';
 
     <?php elseif ($section === 'profile'): ?>
       <div class="chead"><h1>Профиль</h1></div>
+      <a class="text-link" href="<?= e(url('photographer.php', ['id' => $user['id']])) ?>">Посмотреть мой профиль →</a>
+      <div class="profile-media">
+        <?php foreach (['avatar' => 'Фото профиля', 'banner' => 'Баннер профиля'] as $kind => $label): ?>
+          <section>
+            <h2 class="sh3"><?= $label ?></h2>
+            <img class="profile-media__<?= $kind ?>" src="<?= e(photo_url($me[$kind] ?? ($kind === 'avatar' ? 'avatar1.jpg' : 'cover.jpg'))) ?>" alt="<?= $label ?>" data-media-preview="<?= $kind ?>">
+            <form class="form" data-api="server/api/profile-image.php" enctype="multipart/form-data">
+              <input type="hidden" name="kind" value="<?= $kind ?>">
+              <div class="field">
+                <label for="image-<?= $kind ?>">Выбрать <?= $kind === 'avatar' ? 'фото' : 'баннер' ?></label>
+                <input id="image-<?= $kind ?>" type="file" name="file" accept="image/jpeg,image/png" required data-media-input="<?= $kind ?>">
+                <p class="err" data-error-for="file" role="alert"></p>
+              </div>
+              <p class="small">JPG или PNG до 10 МБ и 12 Мп. <?= $kind === 'avatar' ? 'Лучше квадратное фото.' : 'Лучше горизонтальное изображение.' ?></p>
+              <p class="form__error" data-form-error role="alert"></p>
+              <button type="submit" class="btn">Сохранить <?= $kind === 'avatar' ? 'фото' : 'баннер' ?></button>
+            </form>
+            <?php if (str_starts_with($me[$kind] ?? '', 'profile:')): ?>
+              <form class="mt" data-api="server/api/profile-image.php">
+                <input type="hidden" name="kind" value="<?= $kind ?>"><input type="hidden" name="action" value="delete">
+                <button type="submit" class="text-link">Вернуть стандартное изображение</button>
+                <p class="err" data-form-error role="alert"></p>
+              </form>
+            <?php endif; ?>
+          </section>
+        <?php endforeach; ?>
+      </div>
       <form class="form" style="max-width:640px" data-api="server/api/profile.php">
         <div class="form-row">
           <div class="field">
@@ -121,6 +148,8 @@ require __DIR__ . '/partials/header.php';
         <p class="form__error" data-form-error role="alert"></p>
         <div><button type="submit" class="btn btn--primary">Сохранить</button></div>
       </form>
+
+      <?php $calendarProfile = $me; $calendarOwner = true; require __DIR__ . '/partials/availability.php'; ?>
 
     <?php elseif ($section === 'requests'): ?>
       <div class="chead"><h1>Заявки</h1><span class="mt"><?= $newCount ?> <?= plural($newCount, 'новая', 'новых', 'новых') ?> из <?= count($requests) ?></span></div>

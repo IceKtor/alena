@@ -16,10 +16,14 @@ function cities(): array
 function photographer_rows(?int $id = null): array
 {
     $sql = "SELECT u.id, u.name, p.city, p.price, p.experience AS exp, p.night, p.video, p.trip,
-                   p.avatar, p.about, UNIX_TIMESTAMP(u.created_at) AS registered_at,
+                   COALESCE(CONCAT('profile:', u.id, ':avatar:', av.version), p.avatar) AS avatar,
+                   COALESCE(CONCAT('profile:', u.id, ':banner:', bn.version), 'cover.jpg') AS banner,
+                   p.about, UNIX_TIMESTAMP(u.created_at) AS registered_at,
                    (SELECT GROUP_CONCAT(g.genre ORDER BY g.position SEPARATOR ',')
                     FROM photographer_genres g WHERE g.photographer_id = u.id) AS genres
-            FROM photographer_profiles p JOIN users u ON u.id = p.user_id";
+            FROM photographer_profiles p JOIN users u ON u.id = p.user_id
+            LEFT JOIN profile_images av ON av.photographer_id = p.user_id AND av.kind = 'avatar'
+            LEFT JOIN profile_images bn ON bn.photographer_id = p.user_id AND bn.kind = 'banner'";
     $rows = $id === null ? db_query($sql . ' ORDER BY u.id') : db_query($sql . ' WHERE u.id = ?', [$id]);
     return array_map(static function (array $row): array {
         foreach (['id', 'price', 'exp'] as $key) {
@@ -119,8 +123,21 @@ function platform_stats(): array
 
 function save_request(array $data): void
 {
-    db_query('INSERT INTO requests (photographer_id, name, contact, shoot_on, genre, message)
-              VALUES (:photographer_id, :name, :contact, :date, :genre, :message)', $data);
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        db_query('SELECT user_id FROM photographer_profiles WHERE user_id = ? FOR UPDATE', [$data['photographer_id']]);
+        if (db_query('SELECT 1 FROM booked_dates WHERE photographer_id = ? AND booked_on = ?',
+            [$data['photographer_id'], $data['date']])->fetchColumn()) {
+            throw new DomainException('Эта дата уже занята. Выберите другой день.');
+        }
+        db_query('INSERT INTO requests (photographer_id, name, contact, shoot_on, genre, message)
+                  VALUES (:photographer_id, :name, :contact, :date, :genre, :message)', $data);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        $pdo->rollBack();
+        throw $error;
+    }
 }
 
 function save_feedback(array $data): void

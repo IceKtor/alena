@@ -17,6 +17,35 @@ function encode_work_image(GdImage $image, string $mime): string
     return $data;
 }
 
+function save_profile_image(int $id, string $kind, array $file): void
+{
+    [$width, $height, $type] = getimagesize($file['tmp_name']);
+    if ($width * $height > 12000000 || max($width, $height) > 8000) {
+        throw new DomainException('Допустимо до 12 Мп и до 8000 пикселей по стороне.');
+    }
+    $image = $type === IMAGETYPE_PNG ? @imagecreatefrompng($file['tmp_name']) : @imagecreatefromjpeg($file['tmp_name']);
+    if (!$image) throw new DomainException('Не удалось прочитать изображение.');
+    $preview = null;
+    try {
+        $scale = min(1, ($kind === 'avatar' ? 600 : 1920) / max($width, $height));
+        $w = max(1, (int) round($width * $scale));
+        $h = max(1, (int) round($height * $scale));
+        $preview = imagescale($image, $w, $h);
+        if (!$preview) throw new DomainException('Не удалось обработать изображение.');
+        $mime = $type === IMAGETYPE_PNG ? 'image/png' : 'image/jpeg';
+        if ($mime === 'image/png') imagesavealpha($preview, true);
+        $payload = encode_work_image($preview, $mime);
+        db_query('INSERT INTO profile_images (photographer_id, kind, mime, width, height, image_data, version)
+                  VALUES (?, ?, ?, ?, ?, ?, ?)
+                  ON DUPLICATE KEY UPDATE mime = VALUES(mime), width = VALUES(width), height = VALUES(height),
+                    image_data = VALUES(image_data), version = VALUES(version)',
+            [$id, $kind, $mime, $w, $h, $payload, bin2hex(random_bytes(16))]);
+    } finally {
+        if ($preview) imagedestroy($preview);
+        imagedestroy($image);
+    }
+}
+
 function save_work(array $work, array $file): void
 {
     [$width, $height, $type] = getimagesize($file['tmp_name']);
