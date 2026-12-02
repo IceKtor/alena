@@ -279,6 +279,47 @@
     });
   }
   if (location.hash === '#reviews' && $('#tab-reviews')) activate($('#tab-reviews'));
+  if (location.hash === '#services' && $('#tab-services')) activate($('#tab-services'));
+  var servicesEditor = $('[data-services-editor]');
+  if (servicesEditor) {
+    var serviceRows = $('[data-service-rows]', servicesEditor);
+    var serviceAdd = $('[data-service-add]', servicesEditor);
+    var serviceTemplate = $('[data-service-template]');
+    var serviceSequence = 0;
+    function updateServiceRows() {
+      setError(servicesEditor, 'services', '');
+      var rows = $$('[data-service-row]', serviceRows);
+      rows.forEach(function (row, i) {
+        ['title', 'price'].forEach(function (key) {
+          var input = $('input[name="' + (key === 'title' ? 'titles[]' : 'prices[]') + '"]', row);
+          if (!input.id) input.id = 'service-new-' + key + '-' + (++serviceSequence);
+          $('[data-service-label="' + key + '"]', row).htmlFor = input.id;
+        });
+        $('[data-service-remove]', row).setAttribute('aria-label', 'Удалить услугу ' + (i + 1));
+      });
+      serviceAdd.disabled = rows.length >= 20;
+      $('[data-service-empty]', servicesEditor).hidden = rows.length > 0;
+    }
+    serviceAdd.addEventListener('click', function () {
+      if ($$('[data-service-row]', serviceRows).length >= 20) return;
+      var fragment = serviceTemplate.content.cloneNode(true);
+      var row = $('[data-service-row]', fragment);
+      serviceRows.appendChild(fragment);
+      updateServiceRows();
+      $('input', row).focus();
+    });
+    serviceRows.addEventListener('click', function (e) {
+      var remove = e.target.closest('[data-service-remove]');
+      if (!remove) return;
+      var row = remove.closest('[data-service-row]');
+      var next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      updateServiceRows();
+      if (next) $('input', next).focus(); else serviceAdd.focus();
+    });
+    servicesEditor.addEventListener('input', function () { setError(servicesEditor, 'services', ''); });
+    updateServiceRows();
+  }
   $$('[data-media-input]').forEach(function (input) {
     var preview = $('[data-media-preview="' + input.dataset.mediaInput + '"]');
     var objectUrl;

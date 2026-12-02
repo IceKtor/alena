@@ -91,10 +91,15 @@ require __DIR__ . '/partials/header.php';
 
     <div class="panel" role="tabpanel" id="panel-services" aria-labelledby="tab-services" hidden>
       <h2>Услуги и цены</h2>
-      <ul class="pl">
-        <?php foreach ($services as $s): ?><li><span><?= e($s['title']) ?></span><span class="pr">от <?= e(money($s['price'])) ?></span></li><?php endforeach; ?>
-      </ul>
-      <?= price_note() ?>
+      <?php if ($services): ?>
+        <ul class="pl services-list">
+          <?php foreach ($services as $s): ?><li><span><?= e($s['title']) ?></span><span class="pr"><?= (int) $s['price'] === 0 ? 'Бесплатно' : 'от ' . e(money((int) $s['price'])) ?></span></li><?php endforeach; ?>
+        </ul>
+        <?= price_note() ?>
+      <?php else: ?>
+        <p>Фотограф пока не добавил услуги. Стоимость и детали съёмки можно уточнить при обращении.</p>
+        <?php if ($isOwn): ?><a class="btn" href="cabinet.php?section=profile#services-editor">Добавить услуги</a><?php endif; ?>
+      <?php endif; ?>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews" hidden>

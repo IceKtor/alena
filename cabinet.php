@@ -155,6 +155,44 @@ require __DIR__ . '/partials/header.php';
         <div><button type="submit" class="btn btn--primary">Сохранить</button></div>
       </form>
 
+      <section class="services-editor" id="services-editor" aria-labelledby="services-title">
+        <h2 id="services-title">Услуги и цены</h2>
+        <p class="small mt">Укажите до 20 услуг. Цена — в рублях за описанную услугу; 0 означает бесплатно. Общая цена за час в профиле настраивается выше.</p>
+        <form class="form" data-api="server/api/services.php" data-services-editor>
+          <input type="hidden" name="services_present" value="1">
+          <div class="service-rows" data-service-rows>
+            <?php $myServices = $me ? photographer_services($me) : []; ?>
+            <?php foreach ($myServices as $i => $service): ?>
+              <div class="service-row" data-service-row>
+                <div class="field">
+                  <label for="service-title-<?= $i ?>" data-service-label="title"><small>Название услуги</small></label>
+                  <div class="v"><input id="service-title-<?= $i ?>" name="titles[]" maxlength="100" value="<?= e($service['title']) ?>" placeholder="Например, семейная съёмка"></div>
+                </div>
+                <div class="field">
+                  <label for="service-price-<?= $i ?>" data-service-label="price"><small>Цена от, ₽</small></label>
+                  <div class="v"><input id="service-price-<?= $i ?>" name="prices[]" type="number" min="0" max="1000000" step="1" value="<?= (int) $service['price'] ?>" placeholder="5000"></div>
+                </div>
+                <button type="button" class="btn btn--sm" data-service-remove aria-label="Удалить услугу <?= $i + 1 ?>">Удалить</button>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <p class="small mt" data-service-empty<?= $myServices ? ' hidden' : '' ?>>Услуг пока нет. Нажмите «Добавить услугу», чтобы заполнить список.</p>
+          <p class="err" data-error-for="services" role="alert"></p>
+          <p class="form__error" data-form-error role="alert"></p>
+          <div class="service-actions">
+            <button type="button" class="btn" data-service-add>Добавить услугу</button>
+            <button type="submit" class="btn btn--primary">Сохранить услуги</button>
+          </div>
+        </form>
+        <template data-service-template>
+          <div class="service-row" data-service-row>
+            <div class="field"><label data-service-label="title"><small>Название услуги</small></label><div class="v"><input name="titles[]" maxlength="100" placeholder="Например, семейная съёмка"></div></div>
+            <div class="field"><label data-service-label="price"><small>Цена от, ₽</small></label><div class="v"><input name="prices[]" type="number" min="0" max="1000000" step="1" placeholder="5000"></div></div>
+            <button type="button" class="btn btn--sm" data-service-remove>Удалить</button>
+          </div>
+        </template>
+      </section>
+
       <?php $calendarProfile = $me; $calendarOwner = true; require __DIR__ . '/partials/availability.php'; ?>
 
     <?php elseif ($section === 'requests'): ?>

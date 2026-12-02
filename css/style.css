@@ -31,6 +31,18 @@
 .review{padding:24px 0;border-top:1px solid var(--line)}
 .review h3{font-size:24px;margin-bottom:8px}
 .review__text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.services-editor{max-width:640px;margin-top:40px;scroll-margin-top:100px}
+.services-editor h2{font-size:32px;margin-bottom:14px}
+.services-editor>.small{margin-bottom:20px;line-height:1.6}
+.service-rows{display:grid;gap:20px}
+.service-row{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:16px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.service-row .field{min-width:0}
+.service-row>.btn{margin-bottom:2px}
+.service-actions{display:flex;flex-wrap:wrap;gap:12px}
+.service-actions button:disabled{opacity:.5;cursor:default}
+.services-list li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.services-list .pr{flex-shrink:0;white-space:nowrap}
+@media(max-width:600px){.service-row{grid-template-columns:minmax(0,1fr) 120px}.service-row>.field:first-child{grid-column:1/-1}.service-row>.btn{justify-self:end}.service-actions{flex-direction:column}.service-actions>.btn{width:100%}.services-list li{flex-wrap:wrap}}
 @media(max-width:700px){.profile-media{grid-template-columns:1fr}.profile-media section{padding:16px}}
 :root{
   --bg:#0F0F0E; --s1:#171715; --s2:#1F1F1C; --line:#34332F; --line2:#55534C;
