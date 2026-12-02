@@ -135,6 +135,12 @@ require __DIR__ . '/partials/header.php';
           <p class="err" data-error-for="price" role="alert"></p>
         </div>
         <div class="field">
+          <label for="p-experience"><small>Опыт работы, лет</small></label>
+          <div class="v"><input id="p-experience" name="experience" type="number" min="0" max="80" step="1" value="<?= (int) ($me['exp'] ?? 0) ?>" required aria-describedby="p-experience-hint p-experience-error"></div>
+          <p class="small mt" id="p-experience-hint">Количество полных лет работы фотографом. Если только начинаете, укажите 0.</p>
+          <p class="err" id="p-experience-error" data-error-for="experience" role="alert"></p>
+        </div>
+        <div class="field">
           <label for="p-about"><small>Об авторе</small></label>
           <div class="v v--area"><textarea id="p-about" name="about" rows="4" maxlength="1000"><?= e($me['about'] ?? '') ?></textarea></div>
           <p class="err" data-error-for="about" role="alert"></p>

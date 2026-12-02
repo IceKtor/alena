@@ -12,6 +12,7 @@ $id = (int) current_user()['id'];
 $name = post_str('name');
 $city = post_str('city');
 $price = filter_var(post_str('price'), FILTER_VALIDATE_INT, ['options' => ['min_range' => PRICE_MIN, 'max_range' => PRICE_MAX]]);
+$experience = filter_var(post_str('experience'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 80]]);
 $about = post_str('about');
 $selected = $_POST['genres'] ?? [];
 $allowedGenres = array_keys(genres());
@@ -20,6 +21,7 @@ $errors = collect_errors([
     'name' => v_name($name),
     'city' => in_array($city, cities(), true) ? null : 'Выберите город из списка',
     'price' => $price === false ? 'Укажите цену от ' . PRICE_MIN . ' до ' . PRICE_MAX . ' ₽' : null,
+    'experience' => $experience === false ? 'Укажите целое число лет от 0 до 80.' : null,
     'about' => mb_strlen($about) > 1000 ? 'До 1000 символов' : null,
 ]);
 if ($errors) {
@@ -30,8 +32,8 @@ $pdo = db();
 $pdo->beginTransaction();
 try {
     db_query('UPDATE users SET name = ? WHERE id = ?', [$name, $id]);
-    db_query('UPDATE photographer_profiles SET city = ?, price = ?, about = ? WHERE user_id = ?',
-        [$city, $price, $about, $id]);
+    db_query('UPDATE photographer_profiles SET city = ?, price = ?, experience = ?, about = ? WHERE user_id = ?',
+        [$city, $price, $experience, $about, $id]);
     db_query('DELETE FROM photographer_genres WHERE photographer_id = ?', [$id]);
     foreach ($genres as $position => $genre) {
         db_query('INSERT INTO photographer_genres (photographer_id, genre, position) VALUES (?, ?, ?)',
