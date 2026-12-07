@@ -68,14 +68,16 @@ require __DIR__ . '/partials/header.php';
         <li><strong><?= $stats['requests'] ?></strong><span>новых заявок</span></li>
         <li><strong><?= $stats['favorites'] ?></strong><span>добавили в избранное</span></li>
       </ul>
-      <h2 class="sh3">Всего работ <?= count($myWorks) ?></h2>
+      <?php $publishedCount = count(array_filter($myWorks, fn($w) => (bool) $w['is_public'])); ?>
+      <h2 class="sh3">Опубликовано <?= $publishedCount ?> <span class="small mt">· всего работ <?= count($myWorks) ?></span></h2>
       <div class="wg">
         <?php foreach (array_reverse($myWorks) as $w): ?>
           <figure>
             <div class="im"><?= img_tag($w['file'], $w['title']) ?>
-              <button type="button" class="ed" data-stub="Редактирование работ пока недоступно (ФТ-11)" aria-label="Изменить работу «<?= e($w['title']) ?>»"><?= icon('pencil') ?></button>
+              <button type="button" class="ed" data-edit-work="<?= e(json_encode(['id' => $w['id'], 'title' => $w['title'], 'genre' => $w['genre'], 'tags' => implode(', ', json_decode($w['tags'] ?? '[]', true) ?: []), 'public' => (bool) $w['is_public'], 'download' => (bool) $w['allow_download']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>" aria-label="Изменить работу «<?= e($w['title']) ?>»"><?= icon('pencil') ?></button>
             </div>
             <figcaption><?= e($w['title']) ?><span><?= $w['is_public'] ? 'В портфолио' : 'Скрыта' ?></span></figcaption>
+            <button type="button" class="text-link work-delete" data-delete-work="<?= (int) $w['id'] ?>" data-work-name="<?= e($w['title']) ?>">Удалить работу</button>
           </figure>
         <?php endforeach; ?>
       </div>
@@ -149,6 +151,12 @@ require __DIR__ . '/partials/header.php';
           <legend>Жанры</legend>
           <?php foreach (genres() as $slug => $label): ?>
             <label class="chk"><input type="checkbox" name="genres[]" value="<?= e($slug) ?>"<?= in_array($slug, $me['genres'] ?? [], true) ? ' checked' : '' ?>><s><?= icon('check') ?></s><span><?= e($label) ?></span></label>
+          <?php endforeach; ?>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Возможности съёмки</legend>
+          <?php foreach (['night' => 'Ночная съёмка', 'video' => 'Видеосъёмка', 'trip' => 'Выезд в район'] as $key => $label): ?>
+            <label class="chk"><input type="checkbox" name="<?= $key ?>" value="1"<?= !empty($me[$key]) ? ' checked' : '' ?>><s><?= icon('check') ?></s><span><?= $label ?></span></label>
           <?php endforeach; ?>
         </fieldset>
         <p class="form__error" data-form-error role="alert"></p>
@@ -235,12 +243,17 @@ require __DIR__ . '/partials/header.php';
 
     <?php else: ?>
       <div class="chead"><h1>Настройки</h1></div>
-      <!-- ЗАГЛУШКА (ФТ-19, желательное): пароль, уведомления, удаление аккаунта -->
-      <label class="tg"><input type="checkbox" checked data-stub-change="Настройки уведомлений пока недоступны (ФТ-17, ФТ-19)"><s></s><span>Уведомлять о новых заявках по почте</span></label>
-      <div class="settings-actions">
-        <button type="button" class="btn" data-stub="Смена пароля пока недоступно (ФТ-19)">Сменить пароль</button>
-        <button type="button" class="btn" data-stub="Удаление аккаунта пока недоступно (ФТ-19)">Удалить аккаунт</button>
-      </div>
+      <form class="form account-form" data-api="server/api/account.php">
+        <h2 class="sh3">Смена пароля</h2>
+        <input type="hidden" name="action" value="password">
+        <div class="field"><label for="account-current">Текущий пароль</label><div class="v"><input id="account-current" name="current_password" type="password" autocomplete="current-password" required></div><p class="err" data-error-for="current_password" role="alert"></p></div>
+        <div class="field"><label for="account-new">Новый пароль</label><div class="v"><input id="account-new" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="new-password-hint"></div><p id="new-password-hint" class="small mt">От 8 символов, с буквой и цифрой, до 72 байт.</p><p class="err" data-error-for="new_password" role="alert"></p></div>
+        <div class="field"><label for="account-confirm">Повторите новый пароль</label><div class="v"><input id="account-confirm" name="confirm_password" type="password" autocomplete="new-password" required></div><p class="err" data-error-for="confirm_password" role="alert"></p></div>
+        <p class="form__error" data-form-error role="alert"></p>
+        <div><button type="submit" class="btn btn--primary">Изменить пароль</button></div>
+      </form>
+      <section class="account-form"><h2 class="sh3">Почтовые уведомления</h2><p class="mt">Отправка уведомлений на почту пока недоступна.</p></section>
+      <section class="account-form"><h2 class="sh3">Удаление аккаунта</h2><p class="mt">Профиль, работы и связанные данные будут удалены без возможности восстановления.</p><button type="button" class="btn mt" data-open-modal="account-delete">Удалить аккаунт</button></section>
     <?php endif; ?>
   </div>
 </div>

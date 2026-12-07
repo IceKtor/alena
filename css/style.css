@@ -42,6 +42,16 @@
 .service-actions button:disabled{opacity:.5;cursor:default}
 .services-list li>span:first-child{min-width:0;overflow-wrap:anywhere}
 .services-list .pr{flex-shrink:0;white-space:nowrap}
+.account-form{max-width:640px;margin:32px 0;display:grid;gap:18px}
+.work-delete{font-size:13px;margin-top:8px;min-height:36px}
+.upload-queue{display:grid;gap:10px;max-height:240px;overflow:auto;padding-right:4px}
+.upload-item{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);min-width:0}
+.upload-item img{width:64px;height:60px;object-fit:cover;flex-shrink:0}
+.upload-item>div{display:grid;gap:4px;min-width:0}
+.upload-item strong,.upload-item span{overflow-wrap:anywhere}
+.upload-total progress{width:100%;height:12px;accent-color:var(--or)}
+.upload-total p{overflow-wrap:anywhere}
+.bell-count{font-size:12px;margin-left:4px}
 @media(max-width:600px){.service-row{grid-template-columns:minmax(0,1fr) 120px}.service-row>.field:first-child{grid-column:1/-1}.service-row>.btn{justify-self:end}.service-actions{flex-direction:column}.service-actions>.btn{width:100%}.services-list li{flex-wrap:wrap}}
 @media(max-width:700px){.profile-media{grid-template-columns:1fr}.profile-media section{padding:16px}}
 :root{

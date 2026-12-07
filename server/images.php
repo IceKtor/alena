@@ -46,7 +46,7 @@ function save_profile_image(int $id, string $kind, array $file): void
     }
 }
 
-function save_work(array $work, array $file): void
+function save_work(array $work, array $file): int
 {
     [$width, $height, $type] = getimagesize($file['tmp_name']);
     if ($width * $height > 12000000 || max($width, $height) > 8000) {
@@ -77,9 +77,11 @@ function save_work(array $work, array $file): void
         $work['tags'] = json_encode($work['tags'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         db_query('INSERT INTO works (photographer_id, title, genre, tags, is_public, allow_download)
                   VALUES (:photographer_id, :title, :genre, :tags, :public, :download)', $work);
+        $workId = (int) $pdo->lastInsertId();
         db_query('INSERT INTO work_images (work_id, mime, width, height, image_data, thumbnail)
-                  VALUES (?, ?, ?, ?, ?, ?)', [$pdo->lastInsertId(), $mime, $width, $height, $original, $preview]);
+                  VALUES (?, ?, ?, ?, ?, ?)', [$workId, $mime, $width, $height, $original, $preview]);
         $pdo->commit();
+        return $workId;
     } catch (Throwable $error) {
         $pdo->rollBack();
         throw $error;

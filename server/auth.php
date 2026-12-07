@@ -7,7 +7,21 @@ const ROLE_CLIENT       = 'client';
 
 function current_user(): ?array
 {
-    return $_SESSION['account'] ?? null;
+    $account = $_SESSION['account'] ?? null;
+    if (!$account) return null;
+    static $checkedKey, $cached;
+    $key = $account['id'] . ':' . ($account['auth_version'] ?? '');
+    if ($checkedKey === $key) return $cached;
+    $user = db_query('SELECT id, name, email, role, password_hash FROM users WHERE id = ?', [$account['id']])->fetch();
+    $version = $user ? hash('sha256', (string) $user['password_hash']) : '';
+    if (!$user || !isset($account['auth_version']) || !hash_equals($account['auth_version'], $version)) {
+        unset($_SESSION['account']);
+        $checkedKey = $key;
+        return $cached = null;
+    }
+    $_SESSION['account'] = array_intersect_key($user, array_flip(['id', 'name', 'email', 'role'])) + ['auth_version' => $version];
+    $checkedKey = $user['id'] . ':' . $version;
+    return $cached = $_SESSION['account'];
 }
 
 function is_role(string $role): bool
@@ -28,7 +42,8 @@ function short_name(string $name): string
 function login_user(array $user): void
 {
     session_regenerate_id(true);
-    $_SESSION['account'] = ['id' => $user['id'], 'name' => $user['name'], 'email' => $user['email'], 'role' => $user['role']];
+    $_SESSION['account'] = ['id' => $user['id'], 'name' => $user['name'], 'email' => $user['email'], 'role' => $user['role'],
+        'auth_version' => hash('sha256', (string) ($user['password_hash'] ?? $user['hash']))];
 }
 
 function logout_user(): void

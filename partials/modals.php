@@ -28,7 +28,7 @@ $genreSelect = function (string $id) use ($genreOptions): string {
         <p class="err" data-error-for="email" role="alert"></p>
       </div>
       <div class="field">
-        <div class="field__row"><label for="login-pass"><small>Пароль</small></label><button type="button" class="text-link" data-stub="Восстановление пароля появится вместе с базой данных">Забыли пароль?</button></div>
+        <div class="field__row"><label for="login-pass"><small>Пароль</small></label><button type="button" class="text-link" data-stub="Восстановление по почте пока недоступно. Пароль можно изменить в настройках аккаунта после входа.">Забыли пароль?</button></div>
         <div class="v"><input id="login-pass" name="password" type="password" autocomplete="current-password" required></div>
         <p class="err" data-error-for="password" role="alert"></p>
       </div>
@@ -142,26 +142,21 @@ $genreSelect = function (string $id) use ($genreOptions): string {
 <dialog class="dlg" id="modal-work" aria-labelledby="work-title">
   <div class="md md--wide">
     <?= $close ?>
-    <h2 id="work-title">Новая работа</h2>
+    <h2 id="work-title">Новые работы</h2>
     <form class="form" data-api="server/api/work.php" enctype="multipart/form-data" novalidate>
-      <div class="upload-preview" data-preview hidden>
-        <img src="" alt="Предпросмотр выбранного файла" width="96" height="84" data-preview-img>
-        <div class="upload-preview__info">
-          <strong data-preview-name></strong>
-          <span class="mt" data-preview-size></span>
-          <span class="progress"><span class="progress__bar" data-progress></span></span>
-          <span class="upload-preview__status"><?= icon('check') ?><span data-preview-status>Готово к публикации</span></span>
-        </div>
-      </div>
+      <div class="upload-queue" data-upload-queue hidden></div>
+      <div class="upload-total" data-upload-total hidden><progress max="100" value="0" aria-label="Прогресс передачи файлов"></progress><p class="small" data-upload-status role="status" aria-live="polite"></p></div>
       <div class="field">
-        <label class="btn btn--block" for="work-file">Выбрать файл</label>
-        <input class="sr-only" id="work-file" name="file" type="file" accept="image/jpeg,image/png">
+        <label class="btn btn--block" for="work-file">Выбрать фотографии</label>
+        <input class="sr-only" id="work-file" name="file" type="file" accept="image/jpeg,image/png" multiple aria-describedby="work-file-hint">
+        <p id="work-file-hint" class="small mt">До 20 фото за один раз. JPG или PNG до 10 МБ каждое.</p>
         <p class="err" data-error-for="file" role="alert"></p>
       </div>
       <div class="field">
         <label for="work-title-f"><small>Название</small></label>
         <div class="v"><input id="work-title-f" name="title" type="text" maxlength="100" required></div>
         <p class="err" data-error-for="title" role="alert"></p>
+        <p class="small mt">Для нескольких фотографий к названию добавится порядковый номер. Название каждой работы можно изменить после загрузки.</p>
       </div>
       <div class="form-row keep">
         <div class="field">
@@ -186,6 +181,49 @@ $genreSelect = function (string $id) use ($genreOptions): string {
     </form>
   </div>
 </dialog>
+
+<?php if (is_role(ROLE_PHOTOGRAPHER)): ?>
+<dialog class="dlg" id="modal-work-edit" aria-labelledby="edit-work-title">
+  <div class="md">
+    <?= $close ?><h2 id="edit-work-title">Изменить работу</h2>
+    <form class="form" data-api="server/api/work-manage.php">
+      <input type="hidden" name="action" value="edit"><input type="hidden" name="id">
+      <div class="field"><label for="edit-work-name">Название</label><div class="v"><input id="edit-work-name" name="title" maxlength="100" required></div><p class="err" data-error-for="title" role="alert"></p></div>
+      <div class="field"><label for="edit-work-genre">Жанр</label><?= $genreSelect('edit-work-genre') ?><p class="err" data-error-for="genre" role="alert"></p></div>
+      <div class="field"><label for="edit-work-tags">Теги через запятую</label><div class="v"><input id="edit-work-tags" name="tags"></div><p class="err" data-error-for="tags" role="alert"></p></div>
+      <label class="tg"><input type="checkbox" name="public" value="1"><s></s><span>Показывать в портфолио</span></label>
+      <label class="tg"><input type="checkbox" name="download" value="1"><s></s><span>Разрешить скачивание</span></label>
+      <p class="form__error" data-form-error role="alert"></p>
+      <div class="mbt"><button type="button" class="btn" data-close-modal>Отмена</button><button type="submit" class="btn btn--primary">Сохранить</button></div>
+    </form>
+  </div>
+</dialog>
+<dialog class="dlg" id="modal-work-delete" aria-labelledby="delete-work-title">
+  <div class="md">
+    <?= $close ?><h2 id="delete-work-title">Удалить работу?</h2>
+    <p class="mt" data-delete-work-name></p>
+    <form class="form" data-api="server/api/work-manage.php">
+      <input type="hidden" name="action" value="delete"><input type="hidden" name="id">
+      <label class="chk"><input type="checkbox" name="confirm_delete" value="1" required><s><?= icon('check') ?></s><span>Удалить фотографию и её описание без возможности восстановления</span></label>
+      <p class="form__error" data-form-error role="alert"></p>
+      <div class="mbt"><button type="button" class="btn" data-close-modal>Отмена</button><button type="submit" class="btn btn--primary">Удалить работу</button></div>
+    </form>
+  </div>
+</dialog>
+<dialog class="dlg" id="modal-account-delete" aria-labelledby="delete-account-title">
+  <div class="md">
+    <?= $close ?><h2 id="delete-account-title">Удалить аккаунт?</h2>
+    <p class="mt">Удалятся профиль, фотографии и связанные с аккаунтом данные. Это действие нельзя отменить.</p>
+    <form class="form" data-api="server/api/account.php">
+      <input type="hidden" name="action" value="delete">
+      <div class="field"><label for="delete-account-password">Текущий пароль</label><div class="v"><input id="delete-account-password" name="current_password" type="password" autocomplete="current-password" required></div><p class="err" data-error-for="current_password" role="alert"></p></div>
+      <label class="chk"><input type="checkbox" name="confirm_delete" value="1" required><s><?= icon('check') ?></s><span>Подтверждаю удаление аккаунта и его данных</span></label><p class="err" data-error-for="confirm_delete" role="alert"></p>
+      <p class="form__error" data-form-error role="alert"></p>
+      <div class="mbt"><button type="button" class="btn" data-close-modal>Отмена</button><button type="submit" class="btn btn--primary">Удалить аккаунт</button></div>
+    </form>
+  </div>
+</dialog>
+<?php endif; ?>
 
 <!-- Просмотр фото крупно (ФТ-19, желательное) -->
 <dialog class="lightbox" id="lightbox" aria-label="Просмотр фото">

@@ -80,7 +80,7 @@
     var stub = e.target.closest('[data-stub]');
     if (stub) { e.preventDefault(); toast(stub.getAttribute('data-stub')); return; }
     // клик по затемнению (вне окна) закрывает
-    if (e.target.tagName === 'DIALOG' && e.target.open) e.target.close();
+    if (e.target.tagName === 'DIALOG' && e.target.open && !e.target.querySelector('form[aria-busy="true"]')) e.target.close();
   });
   $$('[data-stub-change]').forEach(function (el) {
     el.addEventListener('change', function () { toast(el.getAttribute('data-stub-change')); });
@@ -101,6 +101,25 @@
     $('[name=date]', d).value = btn.getAttribute('data-date') || '';
     openModal('request');
   }
+  document.addEventListener('click', function (e) {
+    var edit = e.target.closest('[data-edit-work]');
+    if (edit) {
+      var work = JSON.parse(edit.getAttribute('data-edit-work'));
+      var dlg = document.getElementById('modal-work-edit');
+      var form = $('form', dlg); clearErrors(form);
+      ['id', 'title', 'genre', 'tags'].forEach(function (key) { form.elements[key].value = work[key]; });
+      form.elements.public.checked = work.public; form.elements.download.checked = work.download;
+      openModal('work-edit');
+    }
+    var remove = e.target.closest('[data-delete-work]');
+    if (remove) {
+      var dialog = document.getElementById('modal-work-delete');
+      var deleteForm = $('form', dialog); deleteForm.reset(); clearErrors(deleteForm);
+      deleteForm.elements.id.value = remove.getAttribute('data-delete-work');
+      $('[data-delete-work-name]', dialog).textContent = remove.getAttribute('data-work-name');
+      openModal('work-delete');
+    }
+  });
 
   /* ── Проверка полей в браузере (те же сообщения, что на сервере) ── */
   var rules = {
@@ -162,6 +181,7 @@
 
   /* ── Отправка форм ── */
   $$('form[data-api]').forEach(function (form) {
+    if (form.closest('#modal-work')) return;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       clearErrors(form);
@@ -186,7 +206,6 @@
             else location.href = res.redirect;
           }
           else if (form.getAttribute('data-api').indexOf('login') > -1 || form.getAttribute('data-api').indexOf('register') > -1) { location.reload(); }
-          resetPreview(form);
           return;
         }
         if (res.errors) {
@@ -357,42 +376,7 @@
     });
   }
 
-  /* ── Загрузка работы: предпросмотр, проверка файла, индикатор (ФТ-10) ── */
   function fileError(f) {
     return (/^image\/(jpeg|png)$/.test(f.type) && f.size <= 10 * 1024 * 1024) ? '' : 'Допустимы файлы JPG и PNG до 10 МБ';
-  }
-  function fmtSize(n) { return (n / 1048576).toFixed(1).replace('.', ',') + ' МБ'; }
-  var workForm = $('#modal-work form'), workFile = $('#work-file');
-  function showPreview(file) {
-    var box = $('[data-preview]', workForm);
-    var err = fileError(file);
-    setError(workForm, 'file', err);
-    if (err) { box.hidden = true; return; }
-    box.hidden = false;
-    $('[data-preview-img]', workForm).src = URL.createObjectURL(file);
-    $('[data-preview-name]', workForm).textContent = file.name;
-    $('[data-preview-size]', workForm).textContent = fmtSize(file.size) + ', загружено';
-    var bar = $('[data-progress]', workForm); bar.style.width = '0'; setTimeout(function () { bar.style.width = '100%'; }, 50);
-    var title = $('[name=title]', workForm);
-    if (!title.value) title.value = file.name.replace(/\.[^.]+$/, '');
-  }
-  function resetPreview(form) {
-    if (form !== workForm) return;
-    $('[data-preview]', form).hidden = true;
-  }
-  if (workFile) workFile.addEventListener('change', function () { if (workFile.files[0]) showPreview(workFile.files[0]); });
-
-  var dz = $('[data-dropzone]');
-  if (dz && workFile) {
-    var pick = function (files) {
-      if (!files || !files.length) return;
-      var dt = new DataTransfer(); dt.items.add(files[0]); workFile.files = dt.files;
-      openModal('work'); showPreview(files[0]);
-      if (files.length > 1) toast('Файлы загружаются по одному — выбран первый. Загрузка нескольких появится с базой данных.');
-    };
-    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('is-over'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('is-over'); }); });
-    dz.addEventListener('drop', function (e) { pick(e.dataTransfer.files); });
-    $('#dz-files').addEventListener('change', function (e) { pick(e.target.files); e.target.value = ''; });
   }
 })();

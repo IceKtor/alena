@@ -32,8 +32,8 @@ $pdo = db();
 $pdo->beginTransaction();
 try {
     db_query('UPDATE users SET name = ? WHERE id = ?', [$name, $id]);
-    db_query('UPDATE photographer_profiles SET city = ?, price = ?, experience = ?, about = ? WHERE user_id = ?',
-        [$city, $price, $experience, $about, $id]);
+    db_query('UPDATE photographer_profiles SET city = ?, price = ?, experience = ?, about = ?, night = ?, video = ?, trip = ? WHERE user_id = ?',
+        [$city, $price, $experience, $about, (int) !empty($_POST['night']), (int) !empty($_POST['video']), (int) !empty($_POST['trip']), $id]);
     db_query('DELETE FROM photographer_genres WHERE photographer_id = ?', [$id]);
     foreach ($genres as $position => $genre) {
         db_query('INSERT INTO photographer_genres (photographer_id, genre, position) VALUES (?, ?, ?)',

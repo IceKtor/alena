@@ -28,6 +28,7 @@ $title = $pg['title'] === APP_NAME ? APP_NAME : $pg['title'] . ' — ' . APP_NAM
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="<?= e(asset_url('css/style.css')) ?>">
   <script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
+  <script src="<?= e(asset_url('js/work-upload.js')) ?>" defer></script>
 </head>
 <body class="<?= e($pg['body_class']) ?>">
 <?php require __DIR__ . '/icons.php'; ?>
@@ -49,9 +50,9 @@ $title = $pg['title'] === APP_NAME ? APP_NAME : $pg['title'] . ' — ' . APP_NAM
 
     <div class="hd-r">
       <?php if ($user): ?>
-        <?php $newRequests = is_role(ROLE_PHOTOGRAPHER) ? 3 : 0; /* TODO(DB): число новых заявок */ ?>
+        <?php $newRequests = is_role(ROLE_PHOTOGRAPHER) ? (int) db_query("SELECT COUNT(*) FROM requests WHERE photographer_id = ? AND status = 'new'", [$user['id']])->fetchColumn() : 0; ?>
         <a class="bell" href="<?= is_role(ROLE_PHOTOGRAPHER) ? 'cabinet.php?section=requests' : 'favorites.php' ?>" aria-label="Уведомления<?= $newRequests ? ': новых ' . $newRequests : '' ?>">
-          <?= icon('bell') ?><?php if ($newRequests): ?><b aria-hidden="true"></b><?php endif; ?>
+          <?= icon('bell') ?><?php if ($newRequests): ?><b aria-hidden="true"></b><span class="bell-count"><?= $newRequests ?></span><?php endif; ?>
         </a>
         <div class="user-menu">
           <button type="button" class="user-menu__btn" aria-expanded="false" aria-haspopup="true">
@@ -63,6 +64,7 @@ $title = $pg['title'] === APP_NAME ? APP_NAME : $pg['title'] . ' — ' . APP_NAM
           <div class="user-menu__list" role="menu" hidden>
             <?php if (is_role(ROLE_PHOTOGRAPHER)): ?>
               <a role="menuitem" href="cabinet.php"><?= icon('image') ?>Личный кабинет</a>
+              <a role="menuitem" href="cabinet.php?section=requests"><?= icon('mail') ?>Заявки<?= $newRequests ? ' · ' . $newRequests . ' новых' : '' ?></a>
             <?php endif; ?>
             <a role="menuitem" href="favorites.php"><?= icon('heart') ?>Избранное</a>
             <button type="button" role="menuitem" data-logout><?= icon('logout') ?>Выйти</button>

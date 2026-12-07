@@ -63,7 +63,7 @@ function photographer_dates(int $id): array
 
 function work_rows(string $clause, array $params): array
 {
-    $rows = db_query("SELECT w.id, w.title, w.genre, w.sample_file, w.is_public, w.allow_download, w.views,
+    $rows = db_query("SELECT w.id, w.title, w.genre, w.tags, w.sample_file, w.is_public, w.allow_download, w.views,
                             u.id AS author_id, u.name AS author,
                             GREATEST(0, TIMESTAMPDIFF(HOUR, w.created_at, CURRENT_TIMESTAMP)) AS hours_ago
                      FROM works w JOIN users u ON u.id = w.photographer_id $clause", $params)->fetchAll();
