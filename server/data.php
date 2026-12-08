@@ -77,7 +77,7 @@ function work_rows(string $clause, array $params): array
 function photographer_works(array $profile, bool $includePrivate = false): array
 {
     $visibility = $includePrivate ? '' : ' AND w.is_public = 1';
-    return work_rows("WHERE w.photographer_id = ?$visibility ORDER BY w.id", [$profile['id']]);
+    return work_rows("WHERE w.photographer_id = ?$visibility ORDER BY w.created_at DESC, w.id DESC", [$profile['id']]);
 }
 
 function all_works(?string $genre = null): array

@@ -71,7 +71,7 @@ require __DIR__ . '/partials/header.php';
       <?php $publishedCount = count(array_filter($myWorks, fn($w) => (bool) $w['is_public'])); ?>
       <h2 class="sh3">Опубликовано <?= $publishedCount ?> <span class="small mt">· всего работ <?= count($myWorks) ?></span></h2>
       <div class="wg">
-        <?php foreach (array_reverse($myWorks) as $w): ?>
+        <?php foreach ($myWorks as $w): ?>
           <figure>
             <div class="im"><?= img_tag($w['file'], $w['title']) ?>
               <button type="button" class="ed" data-edit-work="<?= e(json_encode(['id' => $w['id'], 'title' => $w['title'], 'genre' => $w['genre'], 'tags' => implode(', ', json_decode($w['tags'] ?? '[]', true) ?: []), 'public' => (bool) $w['is_public'], 'download' => (bool) $w['allow_download']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>" aria-label="Изменить работу «<?= e($w['title']) ?>»"><?= icon('pencil') ?></button>
